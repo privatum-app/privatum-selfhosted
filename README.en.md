@@ -247,7 +247,7 @@ The backup is encrypted with your local passphrase; anyone who has the file can 
 
 ![Group conversation](docs/imagens/app-grupo.png)
 
-- **Group** (next to "New conversation") creates a group with up to 19 of your contacts. Each message is encrypted separately for each member; the instance does not know the group exists.
+- **Group** (next to "New conversation") creates a group with up to 19 of your contacts. Each message is encrypted separately for each member; the instance keeps no record of groups, but it can infer who chats in a group from the traffic pattern (see [what it does not protect](SECURITY.en.md)).
 - Only the person who created the group adds or removes people and changes the disappearing-message timer. Anyone can leave. If the creator leaves or deletes the group, it is **ended for everyone**: members are notified, nobody can write in it anymore and the history becomes read-only. Members see the list and everyone's messages, including from people who are not their contacts (shown by the name they chose, marked "not your contact"). To check someone's identity, add that person's invite and compare the safety code.
 
 ### Replies, reactions and disappearing messages
@@ -314,7 +314,7 @@ In Tor Browser for Android, the conversation list and the conversation take the 
 - **Messages:** Olm (Double Ratchet) from [vodozemac](https://github.com/matrix-org/vodozemac), compiled to WebAssembly. This project implements no cryptography of its own.
 - **Relay:** a Rust server that only stores and delivers encrypted envelopes. It never receives passwords or private keys. Details in [docs/PROTOCOL.md](docs/PROTOCOL.md) (in Portuguese).
 - **Identity:** each person's address is the hash of their public keys, so the client refuses keys swapped by the server.
-- **Groups:** they do not exist for the relay; each message is encrypted for each member over the one-to-one sessions.
+- **Groups:** the relay keeps no record of groups; each message is encrypted for each member over the one-to-one sessions. From the metadata (who sends to whom and when) it can infer that a group exists.
 - **Network:** C Tor in a container publishes the instance as `.onion`. The only port open on the computer is the panel's, bound to the local address.
 
 ## Layout

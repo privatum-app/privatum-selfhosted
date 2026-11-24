@@ -20,7 +20,8 @@ O desenho completo, com adversários e limites, está em [docs/THREAT-MODEL.md](
 
 **Não protege:**
 - Contra quem opera a instância servir um cliente adulterado. O cliente web vem do próprio relay. Use uma instância sua ou de quem você confia.
-- Metadados: o relay vê quem entrega para quem, quando e o tamanho aproximado.
+- Metadados: o relay vê quem entrega para quem, quando e o tamanho aproximado. Por esse padrão, também pode deduzir quem conversa em grupo.
+- Lista de membros de um grupo: quem cria o grupo pode mostrar listas diferentes a pessoas diferentes; o app ainda não compara as listas entre os membros.
 - Dispositivo comprometido (malware, acesso físico com o app aberto).
 - Censura: o operador pode descartar ou atrasar mensagens.
 - Anonimato não é prometido. Ele depende de como você hospeda e usa (veja abaixo).

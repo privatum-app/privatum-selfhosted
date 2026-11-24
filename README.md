@@ -247,7 +247,7 @@ O backup é cifrado com a sua senha local; quem tiver o arquivo pode tentar adiv
 
 ![Conversa em grupo](docs/imagens/app-grupo.png)
 
-- **Grupo** (ao lado de "Nova conversa") cria um grupo com até 19 contatos seus. Cada mensagem é cifrada separadamente para cada membro; a instância não sabe que o grupo existe.
+- **Grupo** (ao lado de "Nova conversa") cria um grupo com até 19 contatos seus. Cada mensagem é cifrada separadamente para cada membro; a instância não guarda registro de grupos, mas pode deduzir quem conversa em grupo pelo padrão de tráfego (veja [o que ele não protege](SECURITY.md)).
 - Só quem criou o grupo adiciona ou remove pessoas e muda o prazo das mensagens temporárias. Qualquer um pode sair. Se quem criou sair ou apagar o grupo, ele é **encerrado para todos**: os membros são avisados, ninguém mais consegue escrever nele e o histórico fica só para leitura. Os membros veem a lista e as mensagens de todos, inclusive de quem não é seu contato (aparece pelo nome que escolheu, marcado como "não é seu contato"). Para conferir a identidade de alguém, adicione o convite dessa pessoa e compare o código de segurança.
 
 ### Responder, reagir e mensagens temporárias
@@ -314,7 +314,7 @@ No Tor Browser para Android, a lista de conversas e a conversa ocupam a tela int
 - **Mensagens:** Olm (Double Ratchet) do [vodozemac](https://github.com/matrix-org/vodozemac), compilado para WebAssembly. Este projeto não implementa criptografia própria.
 - **Relay:** servidor em Rust que só guarda e entrega envelopes cifrados. Nunca recebe senha nem chave privada. Detalhes em [docs/PROTOCOL.md](docs/PROTOCOL.md).
 - **Identidade:** o endereço de cada pessoa é o hash das suas chaves públicas, então o cliente recusa chaves trocadas pelo servidor.
-- **Grupos:** não existem para o relay; cada mensagem é cifrada para cada membro pelas sessões de um para um.
+- **Grupos:** o relay não guarda registro de grupos; cada mensagem é cifrada para cada membro pelas sessões de um para um. Pelos metadados (quem envia para quem e quando), ele pode deduzir que um grupo existe.
 - **Rede:** C Tor em contêiner publica a instância como `.onion`. A única porta aberta no computador é a do painel, presa ao endereço local.
 
 ## Estrutura
