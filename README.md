@@ -4,7 +4,7 @@
 
 Chat com criptografia de ponta a ponta que qualquer pessoa sobe na própria máquina com Docker. A instância é publicada como serviço onion do Tor e você convida pessoas por um link que leva o endereço `.onion` e a impressão digital da sua chave. Licença AGPL-3.0, sem fins comerciais.
 
-> **Versão 0.2.6.** O projeto **não passou por auditoria externa**. Leia [SECURITY.md](SECURITY.md) e [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) antes: lá está o que o projeto protege e, principalmente, o que **não** protege.
+> **Versão 0.2.7.** O projeto **não passou por auditoria externa**. Leia [SECURITY.md](SECURITY.md) e [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) antes: lá está o que o projeto protege e, principalmente, o que **não** protege.
 
 ![Conversa no Privatum: lista de conversas, resposta citada, reações e divisória de mensagens novas](docs/imagens/app-conversa.png)
 
@@ -215,7 +215,7 @@ Detalhes de segurança e operação do painel em [docs/OPERATIONS.md](docs/OPERA
 
 1. Baixe o Tor Browser **somente** em [torproject.org/download](https://www.torproject.org/download/) e, se puder, [verifique a assinatura](https://support.torproject.org/tbb/how-to-verify-signature/).
 2. Coloque o nível de segurança em **Padrão (Standard)** (veja acima).
-3. Abra o endereço `.onion` da instância e crie uma identidade com uma **senha local**. Ela cifra suas chaves e conversas só neste navegador, nunca é enviada ao servidor e **não pode ser recuperada**. Na primeira visita, a página pode demorar ou dar "a conexão expirou": espere dois minutos e tente de novo ([quando não abre](docs/OPERATIONS.md#quando-o-endereço-onion-não-abre)).
+3. Abra o endereço `.onion` da instância e crie uma identidade com uma **senha local** (mínimo de 12 caracteres; o app recusa senhas óbvias como "123456789012", então prefira uma frase longa). Ela cifra suas chaves e conversas só neste navegador, nunca é enviada ao servidor e **não pode ser recuperada**. Na primeira visita, a página pode demorar ou dar "a conexão expirou": espere dois minutos e tente de novo ([quando não abre](docs/OPERATIONS.md#quando-o-endereço-onion-não-abre)).
 4. Clique em **Meu convite** e envie o link, por um canal em que você confia, a quem você quer adicionar. A pessoa abre o link no Tor Browser, cria a identidade dela e o app já abre a **Nova conversa** com o seu convite preenchido. Quem recebe só precisa do Tor Browser: **não instala Docker nem o Privatum**.
 
    **Atenção ao copiar o convite no celular:** a pessoa deve **segurar a mensagem e escolher "Copiar"** e colar na barra do Tor Browser. A opção **"Copiar link"** do WhatsApp (e de outros apps) troca `http://` por `https://`, e o endereço deixa de abrir. O convite precisa começar com `http://`; pelo Tor a conexão já é cifrada de ponta a ponta.
@@ -248,6 +248,7 @@ O backup é cifrado com a sua senha local; quem tiver o arquivo pode tentar adiv
 ![Conversa em grupo](docs/imagens/app-grupo.png)
 
 - **Grupo** (ao lado de "Nova conversa") cria um grupo com até 19 contatos seus. Cada mensagem é cifrada separadamente para cada membro; a instância não guarda registro de grupos, mas pode deduzir quem conversa em grupo pelo padrão de tráfego (veja [o que ele não protege](SECURITY.md)).
+- **Lista conferida:** cada mensagem de grupo leva, cifrado, um resumo da lista de membros como quem envia a vê. Se a lista de alguém for diferente da sua, a conversa mostra um aviso vermelho: quem criou o grupo pode estar mostrando listas diferentes a pessoas diferentes.
 - Só quem criou o grupo adiciona ou remove pessoas e muda o prazo das mensagens temporárias. Qualquer um pode sair. Se quem criou sair ou apagar o grupo, ele é **encerrado para todos**: os membros são avisados, ninguém mais consegue escrever nele e o histórico fica só para leitura. Os membros veem a lista e as mensagens de todos, inclusive de quem não é seu contato (aparece pelo nome que escolheu, marcado como "não é seu contato"). Para conferir a identidade de alguém, adicione o convite dessa pessoa e compare o código de segurança.
 
 ### Responder, reagir e mensagens temporárias

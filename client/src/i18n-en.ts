@@ -41,6 +41,8 @@ export const EN: Record<string, string> = {
   'Ele não oferece a criptografia do navegador (WebCrypto) neste endereço, e o Privatum precisa dela para proteger seus dados. Isso acontece no iPhone e no iPad: o Onion Browser e os outros navegadores de lá usam o motor do Safari.': 'It does not offer the browser\'s cryptography (WebCrypto) at this address, and Privatum needs it to protect your data. This happens on iPhone and iPad: Onion Browser and the other browsers there use Safari\'s engine.',
   'Use o Tor Browser no computador (Windows, macOS ou Linux) ou no Android, no nível de segurança Padrão (Standard).': 'Use Tor Browser on a computer (Windows, macOS or Linux) or on Android, at the Standard security level.',
   'Baixar o Tor Browser': 'Download Tor Browser',
+  'Essa senha é fácil de adivinhar. Use uma frase longa, por exemplo quatro palavras sem relação entre si.': 'This passphrase is easy to guess. Use a long phrase, for example four unrelated words.',
+  'A lista de membros que {names} vê é diferente da sua. Quem criou o grupo pode estar mostrando listas diferentes a pessoas diferentes. Confira a lista com os membros por outro meio antes de continuar.': 'The member list {names} sees is different from yours. Whoever created the group may be showing different lists to different people. Check the list with the members through another channel before going on.',
   'Como o Privatum funciona': 'How Privatum works',
   'Sua identidade mora neste navegador.': 'Your identity lives in this browser.',
   'As chaves e conversas ficam cifradas aqui com a sua senha local. A instância só repassa mensagens que não consegue ler.': 'Keys and conversations are encrypted here with your local passphrase. The instance only passes on messages it cannot read.',

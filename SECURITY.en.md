@@ -21,7 +21,7 @@ The full design, with adversaries and limits, is in [docs/THREAT-MODEL.md](docs/
 **Does not protect:**
 - Against whoever runs the instance serving a tampered client. The web client comes from the relay itself. Use your own instance or one run by someone you trust.
 - Metadata: the relay sees who delivers to whom, when, and the approximate size. From that pattern it can also infer who chats in a group.
-- A group's member list: whoever creates the group can show different lists to different people; the app does not yet compare the lists among members.
+- A group's member list: whoever creates the group could show different lists to different people. The app compares the lists in the messages and warns when they differ, but the warning only shows once someone writes in the group.
 - A compromised device (malware, physical access with the app open).
 - Censorship: the operator can drop or delay messages.
 - Anonymity is not promised. It depends on how you host and use it (see below).

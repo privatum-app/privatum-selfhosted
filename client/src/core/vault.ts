@@ -18,6 +18,25 @@ export interface Storage {
   clear(): Promise<void>;
 }
 
+const RUNS = ['abcdefghijklmnopqrstuvwxyz', '01234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+/**
+ * Passphrases a guesser tries first, which pass a length rule anyway: few distinct
+ * characters (aaaaaaaaaaaa), a run like 123456, abcdef or qwerty (also backwards), or one
+ * piece repeated (senha1senha1). Not a strength meter: it only refuses the obvious.
+ */
+export function weakPassphrase(passphrase: string): boolean {
+  const s = passphrase.toLowerCase();
+  if (new Set(s).size < 6 || /^(.+)\1+$/s.test(s)) return true;
+  return RUNS.some((row) => {
+    for (let i = 0; i + 6 <= row.length; i++) {
+      const run = row.slice(i, i + 6);
+      if (s.includes(run) || s.includes([...run].reverse().join(''))) return true;
+    }
+    return false;
+  });
+}
+
 export async function deriveKeys(passphrase: string, salt: Uint8Array<ArrayBuffer>): Promise<Keys> {
   const base = await crypto.subtle.importKey('raw', utf8(passphrase), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(

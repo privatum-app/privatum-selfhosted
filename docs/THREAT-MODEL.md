@@ -1,6 +1,6 @@
 # Modelo de ameaças — Privatum autohospedado
 
-> Estado: **implementado** (versão 0.2.6). O sistema descrito aqui está em uso e **não passou por auditoria externa**.
+> Estado: **implementado** (versão 0.2.7). O sistema descrito aqui está em uso e **não passou por auditoria externa**.
 
 ## 1. Sistema avaliado
 
@@ -64,7 +64,7 @@ Convite: `<endereço>.onion` + **impressão digital da chave de identidade** de 
 - **L8 — Auditoria.** O protocolo (vodozemac) foi auditado em 2022; este projeto (cola WASM, relay, cliente) **não foi auditado**, e não há auditoria prevista. Quem for usar para algo sensível deve fazer ou contratar a própria revisão.
 - **L9 — O Tor Browser apaga os dados ao fechar.** Identidade, contatos e histórico só sobrevivem por meio do arquivo de backup exportado manualmente. Restaurar um backup antigo perde o que veio depois dele. Quem obtiver o arquivo pode tentar adivinhar a senha local offline (PBKDF2 com 600.000 iterações): use uma senha longa e guarde o arquivo com cuidado.
 - **L10 — iPhone e iPad não funcionam.** O cliente usa a criptografia do navegador (WebCrypto), que só existe em páginas tratadas como seguras. O Tor Browser trata `.onion` como seguro; o motor do Safari (WebKit), obrigatório em todo navegador de iPhone e iPad, inclusive o Onion Browser, não. Nesses aparelhos o app mostra um aviso e não abre. Trocar o WebCrypto por bibliotecas em JavaScript resolveria, mas mudaria a regra de usar só vodozemac e WebCrypto; não está previsto.
-- **L11 — Quem cria um grupo controla a lista de membros, sem checagem cruzada.** Os membros só aceitam a lista vinda de quem criou o grupo, e um membro comum não consegue alterá-la. Mas o criador envia a lista separadamente para cada pessoa e pode mostrar listas diferentes a pessoas diferentes: por exemplo, incluir um membro "oculto" na visão de uma pessoa, que passa a cifrar as mensagens também para ele sem perceber, enquanto os outros não o veem. Hoje o app não compara as listas entre os membros. Até isso existir, crie e participe de grupos só com quem você confia.
+- **L11 — Quem cria um grupo controla a lista de membros.** Os membros só aceitam a lista vinda de quem criou o grupo, e um membro comum não consegue alterá-la. Mas o criador envia a lista separadamente para cada pessoa e poderia mostrar listas diferentes a pessoas diferentes: por exemplo, incluir um membro "oculto" na visão de uma pessoa, que passaria a cifrar as mensagens também para ele. Desde a versão 0.2.7, cada mensagem de grupo leva, cifrado, um resumo da lista como o remetente a vê; quem recebe compara com a própria lista e o app avisa quando não bate. A lista anterior a uma mudança só é aceita em mensagens enviadas antes da mudança. Limites: o aviso só aparece quando alguém escreve no grupo; versões anteriores à 0.2.7 não enviam o resumo; e o horário de envio vem do relógio de quem envia.
 
 ## 6. Requisitos de segurança
 

@@ -4,7 +4,7 @@
 
 An end-to-end encrypted chat that anyone can run on their own machine with Docker. The instance is published as a Tor onion service, and you invite people with a link that carries the `.onion` address and your key's fingerprint. AGPL-3.0 license, non-commercial.
 
-> **Version 0.2.6.** The project **has not had an external audit**. Read [SECURITY.en.md](SECURITY.en.md) and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) first: they say what the project protects and, above all, what it does **not** protect. The technical documents in `docs/` are in Portuguese.
+> **Version 0.2.7.** The project **has not had an external audit**. Read [SECURITY.en.md](SECURITY.en.md) and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) first: they say what the project protects and, above all, what it does **not** protect. The technical documents in `docs/` are in Portuguese.
 
 ![A conversation in Privatum: conversation list, quoted reply, reactions and new-messages divider](docs/imagens/app-conversa.png)
 
@@ -215,7 +215,7 @@ Security and operation details of the panel are in [docs/OPERATIONS.md](docs/OPE
 
 1. Download Tor Browser **only** from [torproject.org/download](https://www.torproject.org/download/) and, if you can, [verify its signature](https://support.torproject.org/tbb/how-to-verify-signature/).
 2. Set the security level to **Standard** (see above).
-3. Open the instance's `.onion` address and create an identity with a **local passphrase**. It encrypts your keys and conversations in this browser only, is never sent to the server and **cannot be recovered**. On the first visit the page may be slow or say "the connection has timed out": wait two minutes and try again ([when it does not open](docs/OPERATIONS.md#quando-o-endereço-onion-não-abre), in Portuguese).
+3. Open the instance's `.onion` address and create an identity with a **local passphrase** (at least 12 characters; the app refuses obvious ones such as "123456789012", so prefer a long phrase). It encrypts your keys and conversations in this browser only, is never sent to the server and **cannot be recovered**. On the first visit the page may be slow or say "the connection has timed out": wait two minutes and try again ([when it does not open](docs/OPERATIONS.md#quando-o-endereço-onion-não-abre), in Portuguese).
 4. Click **My invite** and send the link, over a channel you trust, to the person you want to add. They open the link in Tor Browser, create their identity, and the app opens **New conversation** with your invite already filled in. The person receiving it only needs Tor Browser: **they do not install Docker or Privatum**.
 
    **Careful when copying the invite on a phone:** the person should **long-press the message and choose "Copy"**, then paste it into Tor Browser's address bar. The **"Copy link"** option in WhatsApp (and other apps) changes `http://` to `https://`, and the address stops opening. The invite must start with `http://`; over Tor the connection is already encrypted end to end.
@@ -248,6 +248,7 @@ The backup is encrypted with your local passphrase; anyone who has the file can 
 ![Group conversation](docs/imagens/app-grupo.png)
 
 - **Group** (next to "New conversation") creates a group with up to 19 of your contacts. Each message is encrypted separately for each member; the instance keeps no record of groups, but it can infer who chats in a group from the traffic pattern (see [what it does not protect](SECURITY.en.md)).
+- **Checked member list:** each group message carries, encrypted, a fingerprint of the member list as the sender sees it. If someone's list differs from yours, the conversation shows a red warning: whoever created the group may be showing different lists to different people.
 - Only the person who created the group adds or removes people and changes the disappearing-message timer. Anyone can leave. If the creator leaves or deletes the group, it is **ended for everyone**: members are notified, nobody can write in it anymore and the history becomes read-only. Members see the list and everyone's messages, including from people who are not their contacts (shown by the name they chose, marked "not your contact"). To check someone's identity, add that person's invite and compare the safety code.
 
 ### Replies, reactions and disappearing messages

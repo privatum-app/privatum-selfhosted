@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { lang, setLang, t } from '../i18n.ts';
 import { decryptBackup, encryptBackup, MIN_BACKUP_PASSPHRASE, type KeyFiles } from './backup.ts';
+import { weakPassphrase } from '../core/vault.ts';
 import { Icon, Logo, Modal, Qr } from '../ui.tsx';
 
 const MIN_PASSWORD = 10;
@@ -107,6 +108,7 @@ function Login({ setup, onDone }: { setup: boolean; onDone: () => void }) {
     e.preventDefault();
     setError('');
     if (setup && password.length < MIN_PASSWORD) return setError(ERRORS.short_password);
+    if (setup && weakPassphrase(password)) return setError(t('Essa senha é fácil de adivinhar. Use uma frase longa, por exemplo quatro palavras sem relação entre si.'));
     if (setup && password !== confirm) return setError(t('As senhas não coincidem.'));
     setBusy(true);
     try {
@@ -398,6 +400,7 @@ function BackupForm({ onDone }: { onDone: () => void }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (pass.length < MIN_BACKUP_PASSPHRASE) return setError(t('Use pelo menos {n} caracteres.', { n: MIN_BACKUP_PASSPHRASE }));
+        if (weakPassphrase(pass)) return setError(t('Essa senha é fácil de adivinhar. Use uma frase longa, por exemplo quatro palavras sem relação entre si.'));
         if (pass !== confirm) return setError(t('As senhas não coincidem.'));
         void run(async () => {
           await exportBackup(pass);

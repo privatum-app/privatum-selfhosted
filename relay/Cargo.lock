@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "privatum-relay"
-version = "0.2.6"
+version = "0.2.7"
 dependencies = [
  "argon2",
  "axum",

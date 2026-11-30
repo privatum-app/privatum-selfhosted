@@ -1,7 +1,7 @@
 // Messaging logic, independent of React and of the browser (runs in Node tests).
 // All cryptography is vodozemac's (via `olm`); this file only wires it up.
 import { b64, concat, fromB64, fromUtf8, utf8 } from './encoding.ts';
-import { isMailboxId, mailboxId } from './identity.ts';
+import { isMailboxId, mailboxId, membersDigest } from './identity.ts';
 import { Relay, type Delivered, type SignedKey } from './relay.ts';
 import { deriveKeys, open, seal, type Keys, type Storage } from './vault.ts';
 
@@ -80,6 +80,11 @@ export interface Group extends Thread {
   left?: boolean;
   /** Its owner ended it for everyone (also sets `left`). */
   ended?: boolean;
+  /** Digest of the member list before the last change, and when it changed here: messages sent before that may carry it. */
+  prevHash?: string;
+  changedAt?: number;
+  /** Members whose latest message was sent with a member list different from ours, with that list's digest. */
+  mismatch?: Record<string, string>;
 }
 
 /** Thread keys: a contact's mailbox, or this prefix plus a group id. */
@@ -166,6 +171,10 @@ interface Payload {
   by?: unknown;
   /** react: the reaction, or null to remove ours. */
   e?: unknown;
+  /** Group text: digest of the member list as the sender sees it. */
+  h?: unknown;
+  /** text: when the sender sent it (their clock, ms). */
+  t?: unknown;
 }
 
 const isTimer = (x: unknown): x is number => TIMERS.includes(x as number);
@@ -559,7 +568,9 @@ export class Messenger {
     const reply = replyTo?.id && t.messages.includes(replyTo) ? { id: replyTo.id, by: this.author(key, replyTo) } : undefined;
     const msg: Message = { id, out: true, text: body, at, reply, exp: timer ? at + timer * 1000 : undefined };
     t.messages.push(msg);
-    await this.fanout(t, { k: 'text', id, b: body, t: at, x: timer || undefined, q: reply, ...this.profile() }, () => {
+    // In a group, say which member list we see, so the others can notice if theirs differs (L11).
+    const h = t.g !== undefined ? await membersDigest(this.group(t.g)!.members) : undefined;
+    await this.fanout(t, { k: 'text', id, b: body, t: at, x: timer || undefined, q: reply, h, ...this.profile() }, () => {
       msg.failed = true;
     });
   }
@@ -652,7 +663,9 @@ export class Messenger {
     const others = [...new Set(members)].filter((mb) => mb !== this.mailbox && allowed(mb));
     if (others.length === 0 || others.length + 1 > MAX_GROUP) throw new Error('bad_group_members');
     const removed = g.members.filter((mb) => mb !== this.mailbox && !others.includes(mb));
+    const before = await membersDigest(g.members);
     g.members = [this.mailbox, ...others];
+    await this.listChanged(g, before);
     await this.save();
     this.changed();
     await this.announce(g, [...others, ...removed]);
@@ -782,7 +795,10 @@ export class Messenger {
         if (typeof p.g === 'string' && p.g.length <= 32) {
           // Someone who reaches us only through a group is not listed as a contact.
           if (!wasKnown) c.hidden = true;
+          const known = this.state.groups?.[p.g];
+          const before = known ? await membersDigest(known.members) : undefined;
           if (this.receiveGroup(d.from, p.g, p, id, text)) newIn = GROUP_PREFIX + p.g;
+          await this.checkMembers(p.g, d.from, p, before);
         } else {
           if (p.k === 'text' && text) c.hidden = false;
           if (this.applyMessage(c, d.from, p, id, text, { contact: d.from, mayTime: true })) newIn = d.from;
@@ -796,6 +812,40 @@ export class Messenger {
     await this.relay.ack(d.id).catch(() => {});
     this.changed();
     if (newIn) for (const fn of this.incoming) fn(newIn);
+  }
+
+  /** After our member list changed: remember the old digest and drop warnings the new list explains. */
+  private async listChanged(g: Group, before: string) {
+    const now = await membersDigest(g.members);
+    if (now === before) return;
+    g.prevHash = before;
+    g.changedAt = Date.now();
+    for (const [mb, h] of Object.entries(g.mismatch ?? {})) if (h === now) delete g.mismatch![mb];
+  }
+
+  /**
+   * The owner alone sends the member list, separately to each member, so it could show
+   * different lists to different people (THREAT-MODEL L11). Every group text carries the
+   * sender's digest of the list. One that matches neither our list nor, for a message sent
+   * before our list last changed (late delivery), our previous one is flagged until that
+   * member sends a matching one.
+   */
+  private async checkMembers(gid: string, from: string, p: Payload, before: string | undefined) {
+    const g = this.state.groups?.[gid];
+    if (!g || before === undefined) return;
+    await this.listChanged(g, before);
+    if (p.k !== 'text' || typeof p.h !== 'string' || p.h.length > 64 || g.left || !g.members.includes(from)) return;
+    const current = await membersDigest(g.members);
+    const sentBeforeChange = typeof p.t === 'number' && p.t < (g.changedAt ?? 0);
+    const ok = p.h === current || (p.h === g.prevHash && sentBeforeChange);
+    if (ok) delete g.mismatch?.[from];
+    else (g.mismatch ??= {})[from] = p.h;
+  }
+
+  /** Members whose view of this group's member list differs from ours. */
+  membersMismatch(gid: string): string[] {
+    const g = this.group(gid);
+    return g && !g.left ? Object.keys(g.mismatch ?? {}).filter((mb) => g.members.includes(mb)) : [];
   }
 
   /** Applies a group payload from `from`; returns true for a new text message. */

@@ -9,6 +9,11 @@ export async function mailboxId(ed25519: string, curve25519: string): Promise<st
 
 export const isMailboxId = (s: string) => /^[a-z2-7]{52}$/.test(s);
 
+/** Fingerprint of a group's member list, the same for everyone who sees the same list (order doesn't count). */
+export async function membersDigest(members: string[]): Promise<string> {
+  return b32(await sha256(utf8([...new Set(members)].sort().join('\n')))).slice(0, 26);
+}
+
 /** 30 digits in 6 groups of 5, identical on both sides; compare by voice or in person. */
 export async function safetyCode(a: string, b: string): Promise<string> {
   const h = await sha256(utf8([a, b].sort().join(':')));

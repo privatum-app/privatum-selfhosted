@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { inviteLink, parseInvite, safetyCode } from './core/identity.ts';
+import { weakPassphrase } from './core/vault.ts';
 import {
   AVATAR_COUNT,
   GROUP_PREFIX,
@@ -237,6 +238,7 @@ function Gate({ isNew, deps, onReady }: { isNew: boolean; deps: Deps; onReady: (
     setError('');
     if (restoring && !backup) return setError(t('Escolha o arquivo de backup.'));
     if (creating && pass.length < MIN_PASSPHRASE) return setError(t('Use pelo menos {n} caracteres.', { n: MIN_PASSPHRASE }));
+    if (creating && weakPassphrase(pass)) return setError(t('Essa senha é fácil de adivinhar. Use uma frase longa, por exemplo quatro palavras sem relação entre si.'));
     if (creating && pass !== confirmPass) return setError(t('As senhas não coincidem.'));
     setBusy(true);
     try {
@@ -1173,6 +1175,14 @@ function GroupConversation({
               ? t('Você encerrou este grupo. O histórico fica só para leitura.')
               : t('Quem criou este grupo o encerrou. O histórico fica só para leitura.')
             : t('Você não faz mais parte deste grupo. O histórico fica só para leitura.')}
+        </p>
+      )}
+
+      {m.membersMismatch(g.id).length > 0 && (
+        <p className="banner danger">
+          {t('A lista de membros que {names} vê é diferente da sua. Quem criou o grupo pode estar mostrando listas diferentes a pessoas diferentes. Confira a lista com os membros por outro meio antes de continuar.', {
+            names: m.membersMismatch(g.id).map((mb) => memberName(m, mb)).join(', '),
+          })}
         </p>
       )}
 

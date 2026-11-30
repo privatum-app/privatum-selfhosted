@@ -385,6 +385,42 @@ test('in a group, only the owner sets the timer', opts, async () => {
   }
 });
 
+test('an owner showing different member lists is caught; a real change is not', opts, async () => {
+  const alice = await Messenger.create('alice passphrase lst', deps());
+  const bob = await Messenger.create('bob passphrase lst', deps());
+  const carol = await Messenger.create('carol passphrase lst', deps());
+  const mallory = await Messenger.create('mallory passphrase lst', deps());
+  try {
+    for (const c of [bob, carol, mallory]) await alice.addContact(c.mailbox, 'x');
+    const g = await alice.createGroup('Lista', [bob.mailbox, carol.mailbox, mallory.mailbox]);
+    const key = GROUP_PREFIX + g.id;
+    await waitFor(() => bob.group(g.id) !== undefined && carol.group(g.id) !== undefined);
+
+    // A real change: everyone gets the new list, and messages after it raise no warning.
+    await alice.setGroupMembers(g.id, [bob.mailbox, carol.mailbox]);
+    await waitFor(() => [bob, carol].every((m) => !m.group(g.id)!.members.includes(mallory.mailbox)));
+    await carol.send(key, 'depois da mudança');
+    await waitFor(() => bob.group(g.id)!.messages.some((m) => m.text === 'depois da mudança'));
+    assert.deepEqual(bob.membersMismatch(g.id), []);
+
+    // The owner shows Bob alone a list with a hidden extra member (THREAT-MODEL L11).
+    const forged = { ...alice.group(g.id)!, members: [...alice.group(g.id)!.members, mallory.mailbox] };
+    await (alice as unknown as { announce(g: unknown, to: string[]): Promise<void> }).announce(forged, [bob.mailbox]);
+    await waitFor(() => bob.group(g.id)!.members.includes(mallory.mailbox));
+    assert.ok(!carol.group(g.id)!.members.includes(mallory.mailbox));
+
+    await carol.send(key, 'oi, Bob');
+    await waitFor(() => bob.group(g.id)!.messages.some((m) => m.text === 'oi, Bob'));
+    assert.deepEqual(bob.membersMismatch(g.id), [carol.mailbox], 'Bob sees that Carol has another list');
+
+    await bob.send(key, 'oi, Carol');
+    await waitFor(() => carol.group(g.id)!.messages.some((m) => m.text === 'oi, Carol'));
+    assert.deepEqual(carol.membersMismatch(g.id), [bob.mailbox], 'and Carol sees it about Bob');
+  } finally {
+    for (const m of [alice, bob, carol, mallory]) m.close();
+  }
+});
+
 test('a stranger using a contact name is flagged until verified', opts, async () => {
   const alice = await Messenger.create('alice passphrase alk', deps());
   const ana = await Messenger.create('ana passphrase alk', deps());
